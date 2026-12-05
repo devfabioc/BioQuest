@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Mistério Dentro de Você | Prof. FaBiologia × PEC</title>
+    <meta name="theme-color" content="#06101c">
+    <meta name="description" content="Experiência interativa de Ciências e Biologia. Prof. FaBiologia × Colégio e Curso PEC.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <style>
+        /* ==================================================
+           COR DA MARCA: troque --pec pela cor oficial do PEC
+           (hoje usa o mesmo verde do tema original)
+        ================================================== */
+        :root {
+            --accent: #43ddb0;
+            --pec: #43ddb0;
+            --fundo: #06101c;
+            --texto-suave: #b9c7d1;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; width: 100%; height: 100%; }
+        body {
+            background: radial-gradient(circle at 50% 45%, #102c3b 0%, #06101c 55%, #02070d 100%);
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            overflow: hidden;
+        }
+
+        /* FUNDO ANIMADO */
+        body::before {
+            content: ""; position: fixed; width: 500px; height: 500px; border-radius: 50%;
+            background: rgba(67, 221, 176, 0.08); filter: blur(80px);
+            top: 10%; left: 20%; animation: orbitar 12s infinite alternate ease-in-out; pointer-events: none;
+        }
+        body::after {
+            content: ""; position: fixed; width: 450px; height: 450px; border-radius: 50%;
+            background: rgba(40, 130, 180, 0.07); filter: blur(90px);
+            right: 10%; bottom: 0; animation: orbitar2 15s infinite alternate ease-in-out; pointer-events: none;
+        }
+
+        /* BARRA SUPERIOR */
+        .barra {
+            position: fixed; top: 0; left: 0; width: 100%; height: 68px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 28px; background: rgba(3, 12, 21, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(67, 221, 176, 0.18); z-index: 1000;
+        }
+        .marca { display: flex; align-items: center; gap: 12px; color: var(--accent); font-size: 18px; font-weight: bold; letter-spacing: 1.5px; }
+        .marca .x { color: #8ea4b2; font-weight: normal; }
+        .marca img { height: 34px; width: auto; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 3px 6px; }
+        .progresso { font-size: 15px; color: var(--texto-suave); letter-spacing: 1px; }
+        .controles { display: flex; gap: 8px; }
+        .controle {
+            width: 44px; height: 38px; padding: 0; margin: 0; border-radius: 10px; font-size: 19px;
+            border: 1px solid #25465a; background: rgba(11, 29, 44, 0.9); color: white; cursor: pointer;
+        }
+        .controle:hover { background: var(--accent); color: var(--fundo); transform: scale(1.05); }
+
+        /* TELAS */
+        .tela {
+            width: 100%; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+            justify-content: center; justify-content: safe center; align-items: center; text-align: center;
+            padding: 90px 45px 45px; position: relative; z-index: 2; animation: aparecer 0.7s ease;
+            overflow-y: auto;
+        }
+        .escondido { display: none !important; }
+
+        /* TEXTOS */
+        h1 { font-size: clamp(36px, 5vw, 70px); line-height: 1.03; margin: 0 0 20px; letter-spacing: -2px; }
+        h2 { font-size: 38px; margin: 15px 0; }
+        p { font-size: clamp(18px, 2.1vw, 26px); line-height: 1.35; margin: 10px; max-width: 1100px; }
+        .verde { color: var(--accent); }
+        .destaque { color: var(--accent); font-size: clamp(24px, 3vw, 40px); font-weight: bold; line-height: 1.15; max-width: 1100px; }
+        .pequeno { font-size: 17px; color: #8ea4b2; letter-spacing: 1px; }
+
+        /* BOTÕES */
+        button, .btn-link {
+            background: rgba(16, 40, 58, 0.9); color: white; border: 2px solid var(--accent);
+            border-radius: 14px; padding: 15px 30px; font-size: 21px; font-weight: bold;
+            cursor: pointer; transition: 0.25s; margin: 8px; text-decoration: none; display: inline-block;
+            font-family: inherit;
+        }
+        button:hover, .btn-link:hover {
+            background: var(--accent); color: var(--fundo); transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 35px rgba(67, 221, 176, 0.18);
+        }
+
+        /* ABERTURA */
+        .abertura { position: relative; }
+        .abertura::before {
+            content: ""; position: absolute; width: 420px; height: 420px;
+            border: 1px solid rgba(67, 221, 176, 0.14); border-radius: 50%; animation: pulsarGrande 4s infinite;
+        }
+        .abertura::after {
+            content: ""; position: absolute; width: 280px; height: 280px;
+            border: 1px solid rgba(67, 221, 176, 0.22); border-radius: 50%; animation: pulsarGrande 4s infinite 1s;
+        }
+        .simbolo { font-size: 90px; margin-bottom: 15px; animation: flutuar 3s infinite ease-in-out; z-index: 2; }
+        .selo-pec {
+            z-index: 2; display: inline-flex; align-items: center; gap: 10px;
+            border: 1px solid rgba(67,221,176,0.35); background: rgba(67,221,176,0.07);
+            border-radius: 999px; padding: 8px 20px; font-size: 15px; letter-spacing: 2px; color: var(--texto-suave);
+            margin-bottom: 14px;
+        }
+        .selo-pec img { height: 26px; width: auto; }
+        .assinatura { margin-top: 25px; font-size: 16px; color: #8ea4b2; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* OPÇÕES */
+        .opcoes { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1000px; margin-top: 25px; }
+
+        /* CARDS */
+        .cards { display: flex; justify-content: center; gap: 20px; width: 90%; max-width: 1200px; margin: 20px auto; }
+        .card {
+            flex: 1; min-height: 190px;
+            background: linear-gradient(145deg, rgba(14, 38, 54, 0.95), rgba(7, 23, 35, 0.95));
+            border: 1px solid #23475b; border-radius: 20px; padding: 22px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: 0.35s; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18); cursor: pointer;
+        }
+        .card:hover { border-color: var(--accent); transform: translateY(-7px); box-shadow: 0 15px 45px rgba(67, 221, 176, 0.12); }
+        .icone { font-size: 60px; margin-bottom: 8px; }
+        .nome { font-size: 24px; font-weight: bold; }
+        .descricao { font-size: 17px; color: var(--texto-suave); line-height: 1.3; margin-top: 6px; }
+
+        /* CÉLULA */
+        .celula-container { display: flex; gap: 30px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 15px; }
+        .celula-menu { display: flex; flex-direction: column; gap: 10px; max-width: 450px; text-align: left; }
+        .organela-btn {
+            background: rgba(16, 40, 58, 0.9); border: 2px solid #25465a; border-radius: 12px;
+            padding: 12px 18px; font-size: 16px; color: white; cursor: pointer; transition: 0.3s; text-align: left; margin: 0;
+        }
+        .organela-btn:hover { border-color: var(--accent); background: rgba(67, 221, 176, 0.15); }
+
+        /* CADEIA */
+        .cadeia { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; margin: 20px; }
+        .bloco {
+            background: linear-gradient(145deg, #102f42, #0a1d2b); border: 2px solid #2a5267;
+            border-radius: 18px; padding: 20px; min-width: 140px; font-size: 19px; transition: 0.3s; cursor: pointer;
+        }
+        .bloco:hover { border-color: var(--accent); transform: translateY(-5px); }
+        .seta { color: var(--accent); font-size: 32px; font-weight: bold; }
+
+        .celula {
+            width: 200px; height: 200px; border-radius: 50%;
+            background: radial-gradient(circle, #43ddb0 0%, #19796c 38%, #0b2935 70%, #06101c 100%);
+            border: 4px solid var(--accent); display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 40px rgba(67, 221, 176, 0.15); animation: pulsar 3s infinite;
+        }
+        .nucleo {
+            width: 75px; height: 75px; border-radius: 50%; background: #10283a; border: 3px solid white;
+            display: flex; justify-content: center; align-items: center; font-size: 30px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.15);
+        }
+
+        /* DNA */
+        .dna { font-size: 120px; margin: 10px; animation: flutuar 3s infinite; filter: drop-shadow(0 0 18px rgba(67, 221, 176, 0.18)); cursor: pointer; transition: 0.3s; }
+        .dna:hover { transform: scale(1.1) rotate(10deg); }
+
+        /* BIOQUEST */
+        .bioquest {
+            font-size: clamp(45px, 7vw, 90px); font-weight: bold; color: var(--accent); letter-spacing: 4px;
+            margin: 12px; text-shadow: 0 0 25px rgba(67, 221, 176, 0.25); animation: brilho 2.5s infinite alternate;
+        }
+
+        /* ==================================================
+           MINI-BOLSÃO (NOVO)
+        ================================================== */
+        .bolsao-box { width: 92%; max-width: 900px; margin: 10px auto; }
+        .bolsao-topo { display: flex; justify-content: space-between; align-items: center; color: var(--texto-suave); font-size: 16px; letter-spacing: 1px; margin-bottom: 8px; }
+        .timer-trilho { width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+        .timer-barra { height: 100%; width: 100%; background: var(--accent); border-radius: 99px; transition: width 0.1s linear; }
+        .timer-barra.urgente { background: #ff6b6b; }
+        .pergunta { font-size: clamp(22px, 2.6vw, 32px); font-weight: bold; line-height: 1.25; margin: 6px 0 16px; max-width: 900px; }
+        .alternativas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .alt {
+            margin: 0; text-align: left; font-size: 19px; padding: 16px 20px; border: 2px solid #25465a;
+        }
+        .alt.certa { border-color: var(--accent); background: rgba(67,221,176,0.28); }
+        .alt.errada { border-color: #ff6b6b; background: rgba(255,107,107,0.2); }
+        .alt:disabled { cursor: default; transform: none; box-shadow: none; }
+        .alt:disabled:hover { background: rgba(16, 40, 58, 0.9); color: white; }
+        .alt.certa:disabled:hover { background: rgba(67,221,176,0.28); color: white; }
+        .alt.errada:disabled:hover { background: rgba(255,107,107,0.2); color: white; }
+        .explica { min-height: 54px; font-size: 18px; color: var(--texto-suave); margin: 14px auto 0; max-width: 800px; }
+        .patente { font-size: clamp(30px, 4.4vw, 58px); font-weight: bold; color: var(--accent); margin: 8px; text-shadow: 0 0 25px rgba(67,221,176,0.3); }
+        .estrelas { font-size: 44px; letter-spacing: 6px; }
+
+        /* ==================================================
+           PEC (NOVO)
+        ================================================== */
+        .pec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: 1050px; width: 92%; margin: 14px auto; }
+        .pec-card {
+            background: linear-gradient(145deg, rgba(16, 45, 64, 0.9), rgba(8, 25, 38, 0.9));
+            border: 2px solid #25465a; border-radius: 20px; padding: 20px 24px; text-align: left;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .pec-card:hover { border-color: var(--pec); background: rgba(67, 221, 176, 0.12); transform: translateY(-5px); box-shadow: 0 15px 40px rgba(67, 221, 176, 0.15); }
+        .pec-card .ano { color: var(--pec); font-size: 34px; font-weight: bold; letter-spacing: -1px; }
+        .pec-card h3 { color: var(--pec); margin: 0 0 8px; font-size: 22px; }
+        .pec-card p { font-size: 17px; margin: 0; color: var(--texto-suave); }
+        .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 4px; }
+        .chip { padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(67,221,176,0.4); background: rgba(67,221,176,0.08); font-size: 16px; letter-spacing: 1px; }
+
+        /* PAIS */
+        .pais-box {
+            max-width: 1000px; background: linear-gradient(145deg, rgba(13, 42, 58, 0.96), rgba(6, 20, 31, 0.96));
+            border: 1px solid rgba(67, 221, 176, 0.3); border-radius: 24px; padding: 30px; margin: 15px;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.25);
+        }
+        .pais-linha { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
+        .pais-item { padding: 15px 22px; border-radius: 14px; background: rgba(67, 221, 176, 0.07); border: 1px solid rgba(67, 221, 176, 0.18); font-size: 18px; }
+
+        /* FINAL */
+        .final { background: radial-gradient(circle at center, rgba(67,221,176,0.08), transparent 55%); }
+        .final-frase { font-size: clamp(28px, 3.4vw, 48px); font-weight: bold; line-height: 1.15; max-width: 1000px; }
+        .logo-final { height: 70px; width: auto; margin-top: 8px; background: rgba(255,255,255,0.06); border-radius: 14px; padding: 8px 16px; }
+        .unidade-info { min-height: 52px; font-size: 18px; color: var(--texto-suave); margin: 6px auto; max-width: 800px; }
+        .final-assinatura { margin-top: 14px; font-size: 16px; color: #8ea4b2; letter-spacing: 2px; }
+
+        /* MASCOTE */
+        .mascote-container {
+            position: fixed; bottom: 20px; right: 30px; z-index: 999; display: flex; align-items: flex-end; gap: 12px;
+            pointer-events: none; animation: flutuarMascote 4s infinite ease-in-out;
+        }
+        .balao-fala {
+            background: rgba(16, 40, 58, 0.95); border: 2px solid var(--accent); padding: 10px 16px; border-radius: 14px;
+            font-size: 14px; color: var(--texto-suave); max-width: 230px; text-align: left; box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }
+        .boneco { width: 60px; height: 80px; position: relative; }
+        .cabeca {
+            width: 44px; height: 44px; background: #19796c; border: 2px solid var(--accent); border-radius: 50%;
+            position: absolute; top: 0; left: 8px; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 15px rgba(67,221,176,0.3);
+        }
+        /* boina do mascote (toque militar/PEC) */
+        .cabeca::before {
+            content: ""; position: absolute; top: -9px; left: -3px; width: 46px; height: 16px;
+            background: #0b2935; border: 2px solid var(--accent); border-radius: 22px 22px 4px 4px;
+        }
+        .olhos { display: flex; gap: 8px; margin-top: 6px; }
+        .olho { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: piscar 4s infinite; }
+        .corpo {
+            width: 36px; height: 32px; background: #102c3b; border: 2px solid var(--accent);
+            border-radius: 10px 10px 6px 6px; position: absolute; bottom: 0; left: 12px;
+        }
+
+        @keyframes piscar { 0%, 96%, 98% { transform: scaleY(1); } 97%, 99% { transform: scaleY(0.1); } }
+        @keyframes flutuarMascote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes aparecer { from { opacity: 0; transform: translateY(25px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes pulsar { 0% { transform: scale(1); } 50% { transform: scale(1.045); } 100% { transform: scale(1); } }
+        @keyframes pulsarGrande { 0% { transform: scale(0.85); opacity: 0.15; } 50% { transform: scale(1.08); opacity: 0.35; } 100% { transform: scale(0.85); opacity: 0.15; } }
+        @keyframes flutuar { 0% { transform: translateY(0); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0); } }
+        @keyframes brilho { from { text-shadow: 0 0 10px rgba(67,221,176,0.15); } to { text-shadow: 0 0 35px rgba(67,221,176,0.45); } }
+        @keyframes orbitar { from { transform: translate(0,0); } to { transform: translate(180px,80px); } }
+        @keyframes orbitar2 { from { transform: translate(0,0); } to { transform: translate(-150px,-80px); } }
+        @keyframes zap { 0% { filter: brightness(1); } 30% { filter: brightness(2.2) drop-shadow(0 0 30px #43ddb0); } 100% { filter: brightness(1); } }
+        .zap { animation: zap 0.5s ease; }
+
+        /* QR CODE (tela final) */
+        .qr-box { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px auto; color: var(--texto-suave); font-size: 16px; text-align: left; max-width: 520px; }
+        .qr-box svg { width: 112px; height: 112px; border-radius: 10px; background: #fff; flex: none; }
+
+        :focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+
+        @media (max-width: 600px) {
+            .tela { padding: 84px 18px 28px; }
+            h1 { font-size: clamp(26px, 7.6vw, 44px); letter-spacing: -1px; }
+            .barra .marca { font-size: 12px; flex: none; }
+            .progresso { flex: 1; text-align: center; min-width: 0; font-size: 12px; }
+            .progresso .rot { display: none; }
+            .controles { gap: 4px; }
+            .controle { width: 34px; font-size: 16px; }
+            .marca .prof { display: none; }
+            .pais-box, .pec-card { padding: 16px; }
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 850px) {
+            .barra { padding: 0 12px; }
+            .marca { font-size: 12px; gap: 6px; }
+            .marca img { height: 24px; }
+            .progresso { font-size: 11px; }
+            .cards, .pec-grid { flex-direction: column; grid-template-columns: 1fr; width: 95%; gap: 10px; }
+            .alternativas { grid-template-columns: 1fr; }
+            .card, .pec-card { min-height: 120px; padding: 15px; }
+            .icone { font-size: 45px; }
+            .descricao { font-size: 15px; }
+            button, .btn-link { font-size: 16px; padding: 12px 20px; }
+            .pais-box { padding: 20px; }
+            .mascote-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- BARRA -->
+<div class="barra">
+    <div class="marca">
+        <span><span class="prof">PROF. </span>FABIOLOGIA</span>
+        <span class="x">×</span>
+        <img src="https://colegiocursopec.com.br/wp-content/uploads/2021/10/PECLogoNegativo.png" alt="PEC" onerror="this.outerHTML='<span>PEC</span>'">
+    </div>
+    <div id="progresso" class="progresso"><span class="rot">EXPERIÊNCIA </span>01 / 18</div>
+    <div class="controles">
+        <button class="controle" id="btn-som" onclick="alternarSom()" title="Ligar/Desligar Som" aria-label="Ligar ou desligar o som">🔊</button>
+        <button class="controle" onclick="tocarSomClique(); voltar()" title="Voltar" aria-label="Voltar">←</button>
+        <button class="controle" onclick="tocarSomClique(); inicio()" title="Início" aria-label="Ir para o início">⌂</button>
+        <button class="controle" onclick="tocarSomClique(); telaCheia()" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+    </div>
+</div>
+
+<!-- TELA 1 — ABERTURA -->
+<div id="tela1" class="tela abertura">
+    <div class="simbolo">🧬</div>
+    <div class="selo-pec">
+        <img src="https://colegiocursopec.com.br/wp-content/uploads/2021/10/PECLogoNegativo.png" alt="" onerror="this.style.display='none'">
+        COLÉGIO E CURSO PEC APRESENTA
+    </div>
+    <p class="verde">EXPERIÊNCIA INTERATIVA DE CIÊNCIAS</p>
+    <h1>O MISTÉRIO<br>DENTRO DE VOCÊ</h1>
+    <p>Você está vivo.</p>
+    <p class="verde">Mas o que está acontecendo aí dentro?</p>
+    <button onclick="tocarSomAvancar(); irPara(2)">COMEÇAR →</button>
+    <div class="assinatura">CIÊNCIA • CURIOSIDADE • TECNOLOGIA</div>
+</div>
+
+<!-- TELA 2 -->
+<div id="tela2" class="tela escondido">
+    <p class="verde">PRIMEIRO DESAFIO</p>
+    <h1>QUANTOS ÓRGÃOS<br>ESTÃO TRABALHANDO AGORA?</h1>
+    <p>Você está parado. Mas será que seu corpo está?</p>
+    <div class="opcoes">
+        <button onclick="responderDesafio2(this, false)">5</button>
+        <button onclick="responderDesafio2(this, false)">20</button>
+        <button onclick="responderDesafio2(this, true)">50+</button>
+        <button onclick="responderDesafio2(this, false)">NÃO FAÇO IDEIA</button>
+    </div>
+    <div id="resposta" class="escondido">
+        <p id="texto-feedback-2" class="destaque">Isso! Praticamente o corpo inteiro está trabalhando agora.</p>
+        <button onclick="tocarSomAvancar(); irPara(3)">CONTINUAR →</button>
+    </div>
+</div>
+
+<!-- TELA 3 -->
+<div id="tela3" class="tela escondido">
+    <p>VOCÊ ESTÁ PARADO.</p>
+    <h1>SEU CORPO,</h1>
+    <p class="destaque">NÃO.</p>
+    <p>Bilhões de processos acontecem dentro de você neste momento.</p>
+    <button onclick="tocarSomAvancar(); irPara(4)">QUERO DESCOBRIR →</button>
+</div>
+
+<!-- TELA 4 -->
+<div id="tela4" class="tela escondido">
+    <p class="verde">CLIQUE NOS ÓRGÃOS PARA INSPECIONAR</p>
+    <h1>O QUE ESTÁ ACONTECENDO<br>AÍ DENTRO?</h1>
+    <div class="cards">
+        <div class="card" onclick="inspecionarOrgao('coracao')">
+            <div class="icone">❤️</div><div class="nome">CORAÇÃO</div>
+            <div class="descricao">Bombeia sangue continuamente.</div>
+        </div>
+        <div class="card" onclick="inspecionarOrgao('pulmoes')">
+            <div class="icone">🫁</div><div class="nome">PULMÕES</div>
+            <div class="descricao">Realizam trocas gasosas.</div>
+        </div>
+        <div class="card" onclick="inspecionarOrgao('cerebro')">
+            <div class="icone">🧠</div><div class="nome">CÉREBRO</div>
+            <div class="descricao">Coordena informações e respostas.</div>
+        </div>
+    </div>
+    <button onclick="tocarSomAvancar(); irPara(5)">MAS ISSO É SÓ O COMEÇO →</button>
+</div>
+
+<!-- TELA 5 -->
+<div id="tela5" class="tela escondido">
+    <p>E TUDO ISSO ACONTECE...</p>
+    <h1>SEM VOCÊ<br>PRECISAR PENSAR.</h1>
+    <p class="verde">MAS COMO?</p>
+    <button onclick="tocarSomAvancar(); irPara(6)">DESCOBRIR →</button>
+</div>
+
+<!-- TELA 6 -->
+<div id="tela6" class="tela escondido">
+    <p class="verde">CENTRO DE PROCESSAMENTO BIOLÓGICO</p>
+    <h1>A SUPERMÁQUINA<br>QUE REGULA O SEU MUNDO</h1>
+    <div id="cerebro-zap" class="icone" style="cursor: pointer; font-size: 95px;" onclick="dispararDescargaEletrica()" title="Clique para disparar a sinapse!">⚡🧠</div>
+    <p class="pequeno" style="color: var(--accent); max-width: 800px; margin: 15px auto;">
+        Neste exato segundo, trilhões de sinapses geram eletricidade e comandos invisíveis. <strong>Toque no cérebro</strong> para disparar uma descarga neural!
+    </p>
+    <button onclick="tocarSomAvancar(); irPara(7)">SEGUIR O IMPULSO NERVOSO →</button>
+</div>
+
+<!-- TELA 7 -->
+<div id="tela7" class="tela escondido">
+    <p class="verde">SISTEMA NERVOSO</p>
+    <h1>A REDE DE DADOS<br>MAIS RÁPIDA DA NATUREZA</h1>
+    <div class="cadeia">
+        <div class="bloco" style="font-size: 15px;">👁️ Receptores Sensoriais</div>
+        <div class="seta">⚡</div>
+        <div class="bloco" style="font-size: 15px;">🧠 Processamento Central</div>
+        <div class="seta">⚡</div>
+        <div class="bloco" style="font-size: 15px;">💪 Resposta Motora</div>
+    </div>
+    <p class="pequeno" style="margin-top: 15px;">Tudo isso orquestrado perfeitamente em frações de milissegundos.</p>
+    <button onclick="tocarSomAvancar(); irPara(8)">MERGULHAR NA CÉLULA →</button>
+</div>
+
+<!-- TELA 8 -->
+<div id="tela8" class="tela escondido">
+    <p class="verde">O UNIVERSO CELULAR</p>
+    <h1>CLIQUE NAS ESTRUTURAS<br>PARA REVELAR SUAS FUNÇÕES</h1>
+    <div class="celula-container">
+        <div class="celula"><div class="nucleo">🧬</div></div>
+        <div class="celula-menu">
+            <button class="organela-btn" onclick="mostrarOrganela('mitocondria')">⚡ <strong>Mitocôndria:</strong> A usina geradora de ATP</button>
+            <button class="organela-btn" onclick="mostrarOrganela('nucleo-org')">🧬 <strong>Núcleo:</strong> O cofre do DNA e ordens</button>
+            <button class="organela-btn" onclick="mostrarOrganela('membrana')">🛡️ <strong>Membrana:</strong> O controle de fronteira celular</button>
+        </div>
+    </div>
+    <button onclick="tocarSomAvancar(); irPara(9)" style="margin-top: 25px;">DE ONDE VEM A ENERGIA? →</button>
+</div>
+
+<!-- TELA 9 -->
+<div id="tela9" class="tela escondido">
+    <p class="verde">MINI-DESAFIO: GERE ENERGIA</p>
+    <h1>CLIQUE NOS INGREDIENTES<br>PARA PRODUZIR ATP</h1>
+    <div class="cadeia">
+        <div class="bloco" id="bloco-glicose" onclick="clicarEnergia('glicose')">🍞<br><br>GLICOSE</div>
+        <div class="seta">+</div>
+        <div class="bloco" id="bloco-oxigenio" onclick="clicarEnergia('oxigenio')">🫁<br><br>OXIGÊNIO</div>
+        <div class="seta">→</div>
+        <div class="bloco" style="border-color: var(--accent); background: rgba(67,221,176,0.1);">⚡<br><br>ATP</div>
+    </div>
+    <p id="feedback-atp" class="pequeno" style="margin-top: 15px; color: var(--accent); min-height: 25px;"></p>
+    <button id="btn-avancar-9" class="escondido" onclick="tocarSomAvancar(); irPara(10)">CONTINUAR →</button>
+</div>
+
+<!-- TELA 10 -->
+<div id="tela10" class="tela escondido">
+    <p class="verde">TOQUE NA MOLÉCULA</p>
+    <h1>EXISTE UMA INFORMAÇÃO<br>QUE AJUDA A CONSTRUIR VOCÊ.</h1>
+    <div class="dna" onclick="interagirDna()" title="Clique para ativar o DNA!">🧬</div>
+    <p class="destaque">DNA</p>
+    <button onclick="tocarSomAvancar(); irPara(11)">CONTINUAR →</button>
+</div>
+
+<!-- TELA 11 -->
+<div id="tela11" class="tela escondido">
+    <p class="verde">DNA → GENE → PROTEÍNA</p>
+    <h1>BIOLOGIA NÃO É<br>DECORAR NOMES.</h1>
+    <p>É entender como as coisas funcionam juntas.</p>
+    <p class="destaque">TUDO ESTÁ CONECTADO.</p>
+    <button onclick="tocarSomAvancar(); irPara(12)">E A TECNOLOGIA? →</button>
+</div>
+
+<!-- TELA 12 -->
+<div id="tela12" class="tela escondido">
+    <p class="verde">AGORA VAMOS MUDAR<br>A FORMA DE APRENDER.</p>
+    <h1>BIOLOGIA<br>PODE SER INTERATIVA.</h1>
+    <p>Conteúdo + perguntas + raciocínio + tecnologia.</p>
+    <div class="bioquest">BIOQUEST</div>
+    <button onclick="tocarSomClique(); abrirBioQuest()">🚀 ABRIR O BIOQUEST</button>
+    <button onclick="tocarSomClique(); abrirBioQuest('detetive')">🕵️ DETETIVE DO CORPO</button>
+    <button onclick="tocarSomAvancar(); irPara(13)">CONTINUAR →</button>
+</div>
+
+<!-- TELA 13 -->
+<div id="tela13" class="tela escondido">
+    <p class="verde">PARA OS ALUNOS</p>
+    <h1>APRENDER É<br>DESCOBRIR.</h1>
+    <p>E descobrir começa com uma pergunta.</p>
+    <p class="destaque">VOCÊ CONSEGUE PENSAR<br>COMO UM CIENTISTA?</p>
+    <button onclick="tocarSomAvancar(); irPara(14)">ÚLTIMO DESAFIO →</button>
+</div>
+
+<!-- TELA 14 -->
+<div id="tela14" class="tela escondido">
+    <p class="verde">UMA PERGUNTA</p>
+    <h1>O QUE É<br>APRENDER CIÊNCIA?</h1>
+    <div class="cards">
+        <div class="card" onclick="escolherOpcao14(this, false)">
+            <div class="icone">📚</div><div class="nome">DECORAR?</div>
+            <div class="descricao">(Estudar para esquecer depois)</div>
+        </div>
+        <div class="card" onclick="escolherOpcao14(this, true)">
+            <div class="icone">🧠</div><div class="nome">PENSAR?</div>
+            <div class="descricao">(Compreender as conexões)</div>
+        </div>
+        <div class="card" onclick="escolherOpcao14(this, true)">
+            <div class="icone">🔎</div><div class="nome">INVESTIGAR?</div>
+            <div class="descricao">(Fazer perguntas ao mundo)</div>
+        </div>
+    </div>
+    <div id="feedback-14" class="escondido" style="margin-top: 15px;">
+        <p class="destaque" style="font-size: 22px;">Exato! Não queremos alunos que repitam, mas sim que pensem.</p>
+    </div>
+    <button onclick="tocarSomAvancar(); irPara(15)" style="margin-top: 15px;">AGORA É COM VOCÊ →</button>
+</div>
+
+<!-- TELA 15 — MINI-BOLSÃO (NOVO) -->
+<div id="tela15" class="tela escondido">
+    <div id="bolsao-inicio">
+        <p class="verde">🎖️ MISSÃO PEC</p>
+        <h1>MINI-BOLSÃO<br>RELÂMPAGO</h1>
+        <p>5 perguntas de Biologia. 15 segundos cada.<br>Descubra qual <strong class="verde">patente</strong> você conquista.</p>
+        <button onclick="tocarSomAvancar(); iniciarBolsao()">🚀 ACEITAR O DESAFIO</button>
+        <button onclick="tocarSomAvancar(); irPara(16)" style="border-color:#25465a; font-size:16px;">PULAR →</button>
+    </div>
+
+    <div id="bolsao-jogo" class="bolsao-box escondido">
+        <div class="bolsao-topo">
+            <span id="bolsao-contador">QUESTÃO 1 / 5</span>
+            <span id="bolsao-pontos">⭐ 0</span>
+        </div>
+        <div class="timer-trilho"><div id="timer-barra" class="timer-barra"></div></div>
+        <div id="bolsao-pergunta" class="pergunta"></div>
+        <div id="bolsao-alternativas" class="alternativas"></div>
+        <div id="bolsao-explica" class="explica"></div>
+        <button id="bolsao-proxima" class="escondido" onclick="tocarSomAvancar(); proximaBolsao()">PRÓXIMA →</button>
+    </div>
+
+    <div id="bolsao-resultado" class="escondido">
+        <p class="verde">RESULTADO DA MISSÃO</p>
+        <div id="bolsao-estrelas" class="estrelas"></div>
+        <div id="bolsao-patente" class="patente"></div>
+        <p id="bolsao-frase"></p>
+        <button onclick="tocarSomClique(); iniciarBolsao()">↻ TENTAR DE NOVO</button>
+        <button onclick="tocarSomAvancar(); irPara(16)">CONTINUAR →</button>
+    </div>
+</div>
+
+<!-- TELA 16 — O PEC (reescrita com dados do site) -->
+<div id="tela16" class="tela escondido">
+    <p class="verde">COLÉGIO E CURSO PEC</p>
+    <h1>UMA HISTÓRIA QUE<br>COMEÇOU NUMA VARANDA.</h1>
+    <p class="pequeno" style="margin-bottom: 4px; color: var(--texto-suave);">Toque nos cartões para conhecer o PEC:</p>
+
+    <div class="pec-grid">
+        <div class="pec-card" onclick="interagirPec('origem')">
+            <div class="ano">2003</div>
+            <h3>Nasce em Mesquita</h3>
+            <p>Fundado pelo educador Edson Urubatan, tenente do Exército e professor de Física e Matemática.</p>
+        </div>
+        <div class="pec-card" onclick="interagirPec('aprovados')">
+            <div class="ano">+15.000</div>
+            <h3>Jovens aprovados</h3>
+            <p>Em concursos militares e vestibulares, segundo o site oficial do PEC.</p>
+        </div>
+        <div class="pec-card" onclick="interagirPec('unidades')">
+            <div class="ano">3 unidades</div>
+            <h3>Baixada Fluminense</h3>
+            <p>Mesquita, Nilópolis e Nova Iguaçu.</p>
+        </div>
+        <div class="pec-card" onclick="interagirPec('aude')">
+            <div class="ano">AUDE</div>
+            <h3>Editora própria</h3>
+            <p>O Sistema PEC de Ensino é usado por centenas de escolas em todo o país.</p>
+        </div>
+    </div>
+
+    <div class="chips">
+        <span class="chip">🏫 Colégio</span>
+        <span class="chip">🎖️ Pré-Militar</span>
+        <span class="chip">🎓 Pré-Vestibular</span>
+        <span class="chip">🏅 OBMEP • Canguru • OBA • ONC</span>
+    </div>
+
+    <button onclick="tocarSomAvancar(); irPara(17)" style="margin-top: 14px;">MENSAGEM FINAL →</button>
+</div>
+
+<!-- TELA 17 — PAIS -->
+<div id="tela17" class="tela escondido">
+    <p class="verde">PARA QUEM ACREDITA NA EDUCAÇÃO</p>
+    <h1>ENSINAR NÃO É APENAS<br>PASSAR CONTEÚDO.</h1>
+    <div class="pais-box">
+        <p>É criar experiências que façam o aluno <strong>querer aprender.</strong></p>
+        <div class="pais-linha">
+            <div class="pais-item">🧠 Raciocínio</div>
+            <div class="pais-item">🔎 Curiosidade</div>
+            <div class="pais-item">💻 Tecnologia</div>
+            <div class="pais-item">🧬 Ciência</div>
+        </div>
+    </div>
+    <p class="destaque">O FUTURO NÃO PRECISA DE ALUNOS<br>QUE APENAS REPITAM.</p>
+    <button onclick="tocarSomAvancar(); irPara(18)">FINALIZAR →</button>
+</div>
+
+<!-- TELA 18 — FINAL -->
+<div id="tela18" class="tela final escondido">
+    <p class="verde">O MISTÉRIO DENTRO DE VOCÊ</p>
+    <h1>APRENDER<br>É DESCOBRIR.</h1>
+    <p class="final-frase">E descobrir começa com uma pergunta. <span class="verde">Qual será a sua?</span></p>
+
+    <img class="logo-final" src="https://colegiocursopec.com.br/wp-content/uploads/2021/10/PECLogoNegativo.png" alt="PEC Colégio e Curso" onerror="this.style.display='none'">
+
+    <div class="opcoes" style="margin-top: 10px;">
+        <button onclick="mostrarUnidade('mesquita')">📍 Mesquita</button>
+        <button onclick="mostrarUnidade('nilopolis')">📍 Nilópolis</button>
+        <button onclick="mostrarUnidade('novaiguacu')">📍 Nova Iguaçu</button>
+    </div>
+    <div id="unidade-info" class="unidade-info">Toque em uma unidade para ver o endereço.</div>
+
+    <div>
+        <a class="btn-link" href="https://www.instagram.com/colegiocursopec/" target="_blank" rel="noopener">📸 @colegiocursopec</a>
+        <a class="btn-link" href="http://wa.me/5521981261337" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button onclick="tocarSomClique(); inicio()">↻ RECOMEÇAR</button>
+    </div>
+    <div class="qr-box">
+        <svg viewBox="0 0 148 148" class="qr"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#06101c" d="M2 2.5h7m2 0h1m2 0h2m2 0h3m2 0h1m1 0h1m2 0h7m-33 1h1m5 0h1m3 0h2m5 0h1m1 0h4m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m5 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m6 0h3m1 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h7m2 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h1m3 0h4m-24 1h1m2 0h1m1 0h1m1 0h1m4 0h2m1 0h2m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m-31 1h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h3m7 0h1m1 0h1m3 0h3m-32 1h3m3 0h3m6 0h1m1 0h1m2 0h4m1 0h2m2 0h1m1 0h1m-31 1h1m8 0h1m3 0h1m1 0h3m2 0h2m1 0h3m5 0h1m-31 1h3m1 0h2m1 0h1m1 0h6m1 0h1m1 0h1m5 0h1m1 0h2m-30 1h1m3 0h2m3 0h2m5 0h1m2 0h1m1 0h1m1 0h1m2 0h2m-26 1h5m2 0h2m1 0h3m4 0h1m1 0h6m1 0h1m2 0h1m-32 1h3m2 0h1m3 0h2m4 0h2m1 0h4m3 0h3m-26 1h1m3 0h1m1 0h3m2 0h3m4 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-32 1h1m6 0h2m3 0h3m1 0h3m2 0h1m1 0h1m1 0h1m3 0h3m-30 1h1m1 0h3m4 0h1m1 0h2m1 0h2m2 0h1m2 0h1m3 0h1m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h4m3 0h2m1 0h1m1 0h2m1 0h1m4 0h1m-33 1h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h2m1 0h2m1 0h1m2 0h1m3 0h1m1 0h2m1 0h2m-33 1h1m2 0h1m4 0h1m1 0h1m2 0h4m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m-29 1h1m2 0h1m2 0h3m2 0h1m2 0h1m2 0h1m2 0h3m1 0h1m2 0h2m-29 1h3m1 0h2m2 0h4m1 0h1m1 0h1m2 0h1m1 0h2m2 0h3m1 0h1m-32 1h2m1 0h1m1 0h5m1 0h2m1 0h1m1 0h1m1 0h5m1 0h5m3 0h1m-25 1h1m1 0h2m1 0h1m3 0h1m5 0h2m3 0h1m1 0h2m-32 1h7m2 0h1m2 0h1m2 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m-32 1h1m5 0h1m4 0h2m1 0h3m2 0h3m2 0h1m3 0h1m2 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h2m2 0h3m2 0h3m1 0h4m1 0h1m-32 1h1m1 0h3m1 0h1m4 0h4m1 0h2m1 0h1m2 0h1m3 0h3m1 0h1m-31 1h1m5 0h1m1 0h1m1 0h2m1 0h3m1 0h5m1 0h3m-26 1h7m2 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h1m1 0h1"/></g></svg>
+        <div><strong class="verde">Jogue no celular:</strong><br>aponte a câmera e abra o BioQuest.</div>
+    </div>
+
+    <div class="final-assinatura">PROF. FABIOLOGIA • COLÉGIO E CURSO PEC • BIOLOGIA • CIÊNCIA • TECNOLOGIA</div>
+</div>
+
+<!-- MASCOTE -->
+<div class="mascote-container">
+    <div class="balao-fala" id="texto-mascote">Olá! Vamos explorar a biologia? 🧬</div>
+    <div class="boneco">
+        <div class="cabeca"><div class="olhos"><div class="olho"></div><div class="olho"></div></div></div>
+        <div class="corpo"></div>
+    </div>
+</div>
+
+<script>
+    let telaAtual = 1;
+    const totalTelas = 18;
+    let somAtivo = true;
+    let passosEnergia = { glicose: false, oxigenio: false };
+
+    const falasMascote = {
+        1: "Olá! Vamos explorar a biologia com o PEC? 🧬",
+        2: "Será que você consegue acertar esse desafio?",
+        4: "Clique em cada órgão para ver um segredo!",
+        6: "ZUMMM! Sinta a descarga elétrica da sinapse! ⚡",
+        7: "O sistema nervoso conduz informações a incríveis velocidades!",
+        8: "Clique nas organelas ao lado para entender a célula!",
+        9: "Clique na Glicose e no Oxigênio para gerar energia!",
+        10: "Toque na molécula de DNA para ativá-la!",
+        12: "Tecnologia e ciência juntas no FaBiologia!",
+        15: "Atenção, cadete! Bora ver que patente você alcança? 🎖️",
+        16: "Toque nos cartões e conheça a história do PEC! 🎓",
+        18: "Fascinante, não é? Continue investigando!"
+    };
+
+    function atualizarMascote(n) {
+        document.getElementById("texto-mascote").innerText = falasMascote[n] || "Incrível! Vamos em frente 🚀";
+    }
+    function falar(txt) { document.getElementById("texto-mascote").innerText = txt; }
+
+    /* ---------- ÁUDIO (um único contexto reaproveitado) ---------- */
+    let audioCtx = null;
+    function obterCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+    }
+    function alternarSom() {
+        somAtivo = !somAtivo;
+        document.getElementById("btn-som").innerText = somAtivo ? "🔊" : "🔇";
+    }
+    function criarAudio(freq, tipo, dur, atraso) {
+        if (!somAtivo) return;
+        try {
+            const ctx = obterCtx(); if (!ctx) return;
+            const t0 = ctx.currentTime + (atraso || 0);
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = tipo;
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.1, t0);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t0); osc.stop(t0 + dur);
+        } catch (e) {}
+    }
+    function dispararDescargaEletrica() {
+        [300, 900, 450, 1200, 200].forEach((f, i) => criarAudio(f, 'sawtooth', 0.08, i * 0.04));
+        const el = document.getElementById("cerebro-zap");
+        el.classList.remove("zap"); void el.offsetWidth; el.classList.add("zap");
+        falar("ZUMMM! Descarga neural! Nas fibras mais rápidas, o impulso chega a cerca de 400 km/h! ⚡");
+    }
+    function tocarSomClique()   { criarAudio(400, 'sine', 0.08); }
+    function tocarSomAvancar()  { criarAudio(587.33, 'triangle', 0.12); }
+    function tocarSomSucesso()  { criarAudio(880, 'sine', 0.15); }
+    function tocarSomErro()     { criarAudio(220, 'sawtooth', 0.18); }
+    function tocarFanfarra()    { [523, 659, 784, 1047].forEach((f, i) => criarAudio(f, 'triangle', 0.18, i * 0.12)); }
+
+    /* ---------- INTERAÇÕES ORIGINAIS ---------- */
+    function inspecionarOrgao(t) {
+        tocarSomSucesso();
+        const m = {
+            coracao: "O coração bate mais de 100 mil vezes por dia!",
+            pulmoes: "Nossos pulmões têm cerca de 70 m² de superfície para as trocas gasosas, uma sala inteira dobrada dentro do peito!",
+            cerebro: "O cérebro consome cerca de 20% de toda a energia do corpo!"
+        };
+        falar(m[t]);
+    }
+    function mostrarOrganela(o) {
+        tocarSomSucesso();
+        const m = {
+            'mitocondria': "Mitocôndria: Realiza a respiração celular e produz ATP!",
+            'nucleo-org': "Núcleo: Abriga o DNA e comanda todas as funções celulares.",
+            'membrana': "Membrana: Controla a entrada de nutrientes e saída de resíduos."
+        };
+        falar(m[o]);
+    }
+    function clicarEnergia(ing) {
+        tocarSomClique();
+        passosEnergia[ing] = true;
+        const b = document.getElementById("bloco-" + ing);
+        b.style.borderColor = "#43ddb0"; b.style.background = "rgba(67,221,176,0.2)";
+        if (passosEnergia.glicose && passosEnergia.oxigenio) {
+            tocarSomSucesso();
+            document.getElementById("feedback-atp").innerText = "⚡ Sucesso! Respiração celular ativada com ATP gerado!";
+            document.getElementById("btn-avancar-9").classList.remove("escondido");
+            falar("Energia produzida com sucesso! ⚡");
+        } else {
+            document.getElementById("feedback-atp").innerText = "Falta o outro ingrediente essencial!";
+        }
+    }
+    function interagirDna() {
+        tocarSomSucesso();
+        falar("Fita ativada! Aqui estão todas as instruções para construir você! 🧬");
+    }
+    function responderDesafio2(botao, correto) {
+        document.querySelectorAll("#tela2 .opcoes button").forEach(b => {
+            b.style.borderColor = "#25465a"; b.style.background = "rgba(16, 40, 58, 0.9)";
+        });
+        if (correto) {
+            tocarSomSucesso();
+            botao.style.borderColor = "#43ddb0"; botao.style.background = "rgba(67, 221, 176, 0.3)";
+            document.getElementById("texto-feedback-2").innerText = "Perfeito! O corpo inteiro trabalha sem parar, mesmo em repouso absoluto.";
+            falar("Mandou muito bem! 🎯");
+        } else {
+            tocarSomErro();
+            botao.style.borderColor = "#ff6b6b"; botao.style.background = "rgba(255, 107, 107, 0.2)";
+            document.getElementById("texto-feedback-2").innerText = "Na verdade é muito mais! Praticamente o corpo inteiro está em atividade.";
+            falar("Quase lá! Tente pensar no todo 😉");
+        }
+        document.getElementById("resposta").classList.remove("escondido");
+    }
+    function escolherOpcao14(card, correto) {
+        document.querySelectorAll("#tela14 .card").forEach(c => {
+            c.style.borderColor = "#23475b";
+            c.style.background = "linear-gradient(145deg, rgba(14, 38, 54, 0.95), rgba(7, 23, 35, 0.95))";
+        });
+        if (correto) {
+            tocarSomSucesso();
+            card.style.borderColor = "#43ddb0"; card.style.background = "rgba(67, 221, 176, 0.15)";
+            falar("Exatamente! Pensar como cientista! 💡");
+        } else {
+            tocarSomErro();
+            card.style.borderColor = "#ff6b6b"; card.style.background = "rgba(255, 107, 107, 0.1)";
+            falar("Decorar não é o foco principal! Pense além...");
+        }
+        document.getElementById("feedback-14").classList.remove("escondido");
+    }
+
+    /* ---------- MINI-BOLSÃO (NOVO) ---------- */
+    const questoes = [
+        { q: "Qual organela realiza a respiração celular e produz a maior parte do ATP?",
+          o: ["Ribossomo", "Mitocôndria", "Lisossomo", "Complexo golgiense"], c: 1,
+          e: "A mitocôndria é a usina de ATP da célula." },
+        { q: "Onde fica armazenada a informação genética das células humanas?",
+          o: ["No DNA (a maior parte no núcleo)", "Nos ribossomos", "Na membrana plasmática", "No citoesqueleto"], c: 0,
+          e: "O DNA guarda as instruções para construir as proteínas." },
+        { q: "Qual é a célula especializada em conduzir impulsos nervosos?",
+          o: ["Hemácia", "Osteócito", "Neurônio", "Adipócito"], c: 2,
+          e: "Os neurônios transmitem sinais elétricos e químicos." },
+        { q: "Na fotossíntese, qual gás as plantas absorvem do ar?",
+          o: ["Oxigênio", "Gás carbônico", "Nitrogênio", "Hélio"], c: 1,
+          e: "O CO₂ é a fonte de carbono para produzir glicose." },
+        { q: "Qual estrutura controla a entrada e a saída de substâncias da célula?",
+          o: ["Parede celular", "Nucléolo", "Centríolo", "Membrana plasmática"], c: 3,
+          e: "A membrana plasmática tem permeabilidade seletiva." }
+    ];
+    const patentes = [
+        { t: "RECRUTA CURIOSO(A)", f: "Todo grande cientista começou perguntando. Tente de novo!" },
+        { t: "RECRUTA CURIOSO(A)", f: "Todo grande cientista começou perguntando. Tente de novo!" },
+        { t: "CADETE DA CÉLULA", f: "Boa base! Mais um pouco de treino e você sobe de patente." },
+        { t: "SARGENTO DO SISTEMA NERVOSO", f: "Ótimo desempenho! Raciocínio rápido e afiado." },
+        { t: "TENENTE MITOCÔNDRIA", f: "Quase perfeito! Energia de sobra." },
+        { t: "CAPITÃO DNA", f: "Missão cumprida com louvor! Gabaritou! 🏆" }
+    ];
+    let bi = 0, bPontos = 0, bTravado = false, bTimer = null, bTempo = 15;
+
+    function pararTimerBolsao() { if (bTimer) { clearInterval(bTimer); bTimer = null; } }
+
+    function iniciarBolsao() {
+        bi = 0; bPontos = 0;
+        ["bolsao-inicio", "bolsao-resultado"].forEach(id => document.getElementById(id).classList.add("escondido"));
+        document.getElementById("bolsao-jogo").classList.remove("escondido");
+        carregarQuestao();
+    }
+    function carregarQuestao() {
+        pararTimerBolsao();
+        bTravado = false; bTempo = 15;
+        const q = questoes[bi];
+        document.getElementById("bolsao-contador").innerText = "QUESTÃO " + (bi + 1) + " / " + questoes.length;
+        document.getElementById("bolsao-pontos").innerText = "⭐ " + bPontos;
+        document.getElementById("bolsao-pergunta").innerText = q.q;
+        document.getElementById("bolsao-explica").innerText = "";
+        document.getElementById("bolsao-proxima").classList.add("escondido");
+        const box = document.getElementById("bolsao-alternativas");
+        box.innerHTML = "";
+        q.o.forEach((txt, idx) => {
+            const b = document.createElement("button");
+            b.className = "alt";
+            b.innerText = String.fromCharCode(65 + idx) + ") " + txt;
+            b.onclick = () => responderBolsao(idx);
+            box.appendChild(b);
+        });
+        const barra = document.getElementById("timer-barra");
+        barra.style.width = "100%"; barra.classList.remove("urgente");
+        bTimer = setInterval(() => {
+            bTempo -= 0.1;
+            barra.style.width = Math.max(0, (bTempo / 15) * 100) + "%";
+            if (bTempo <= 5) barra.classList.add("urgente");
+            if (bTempo <= 0) responderBolsao(-1);
+        }, 100);
+    }
+    function responderBolsao(idx) {
+        if (bTravado) return;
+        bTravado = true; pararTimerBolsao();
+        const q = questoes[bi];
+        const botoes = document.querySelectorAll("#bolsao-alternativas .alt");
+        botoes.forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.c) b.classList.add("certa");
+            else if (i === idx) b.classList.add("errada");
+        });
+        const ex = document.getElementById("bolsao-explica");
+        if (idx === q.c) {
+            bPontos++; tocarSomSucesso();
+            ex.innerText = "✅ Correto! " + q.e;
+            falar("Isso aí, cadete! 🎯");
+        } else if (idx === -1) {
+            tocarSomErro();
+            ex.innerText = "⏰ Tempo esgotado! " + q.e;
+            falar("O tempo voou! ⏰");
+        } else {
+            tocarSomErro();
+            ex.innerText = "❌ Não foi dessa vez. " + q.e;
+            falar("Quase! Aprendeu algo novo 😉");
+        }
+        document.getElementById("bolsao-pontos").innerText = "⭐ " + bPontos;
+        const prox = document.getElementById("bolsao-proxima");
+        prox.innerText = bi < questoes.length - 1 ? "PRÓXIMA →" : "VER MINHA PATENTE →";
+        prox.classList.remove("escondido");
+    }
+    function proximaBolsao() {
+        if (bi < questoes.length - 1) { bi++; carregarQuestao(); }
+        else mostrarResultadoBolsao();
+    }
+    function mostrarResultadoBolsao() {
+        pararTimerBolsao();
+        document.getElementById("bolsao-jogo").classList.add("escondido");
+        document.getElementById("bolsao-resultado").classList.remove("escondido");
+        const p = patentes[bPontos];
+        document.getElementById("bolsao-estrelas").innerText = "⭐".repeat(bPontos) + "☆".repeat(questoes.length - bPontos);
+        document.getElementById("bolsao-patente").innerText = p.t;
+        document.getElementById("bolsao-frase").innerText = "Você acertou " + bPontos + " de " + questoes.length + ". " + p.f;
+        if (bPontos >= 3) tocarFanfarra();
+        falar(bPontos >= 3 ? "Parabéns! Você subiu de patente! 🎖️" : "Treino leva à aprovação! 💪");
+    }
+
+    /* ---------- PEC (NOVO) ---------- */
+    function interagirPec(k) {
+        tocarSomSucesso();
+        const m = {
+            origem: "Tudo começou com aulas na varanda do professor Edson, em Mesquita!",
+            aprovados: "Mais de 15 mil jovens aprovados em concursos militares e vestibulares!",
+            unidades: "Mesquita, Nilópolis e Nova Iguaçu: o PEC está pertinho de você!",
+            aude: "A AUDE Educação é a editora própria do PEC! 📘"
+        };
+        falar(m[k]);
+    }
+    const unidades = {
+        mesquita:  "📍 Mesquita — Rua Raul, 41, Centro • (21) 3763-8556 • 08h às 21h",
+        nilopolis: "📍 Nilópolis — Av. Getúlio de Moura, 2225, Centro • (21) 3760-1729 • 08h às 21h",
+        novaiguacu:"📍 Nova Iguaçu — Rua Juiz Alberto Nader, 300, Alvarez • (21) 2695-9395 • 08h às 21h"
+    };
+    function mostrarUnidade(u) {
+        tocarSomSucesso();
+        document.getElementById("unidade-info").innerText = unidades[u];
+    }
+
+    /* ---------- NAVEGAÇÃO ---------- */
+    function esconderTodas() {
+        document.querySelectorAll(".tela").forEach(t => t.classList.add("escondido"));
+    }
+    function irPara(n) {
+        pararTimerBolsao();
+        esconderTodas();
+        const d = document.getElementById("tela" + n);
+        if (d) d.classList.remove("escondido");
+        telaAtual = n;
+        if (n === 15) {
+            ["bolsao-jogo", "bolsao-resultado"].forEach(id => document.getElementById(id).classList.add("escondido"));
+            document.getElementById("bolsao-inicio").classList.remove("escondido");
+        }
+        atualizarProgresso();
+        atualizarMascote(n);
+    }
+    function atualizarProgresso() {
+        document.getElementById("progresso").innerHTML =
+            '<span class="rot">EXPERIÊNCIA </span>' + String(telaAtual).padStart(2, "0") + " / " + String(totalTelas).padStart(2, "0");
+    }
+    function voltar() { if (telaAtual > 1) irPara(telaAtual - 1); }
+    function inicio() { irPara(1); }
+    function telaCheia() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+        else document.exitFullscreen().catch(function () {});
+    }
+    /* Endereço do BioQuest publicado (troque aqui se mudar de endereço) */
+    const BIOQUEST_URL = "https://devfabioc.github.io/BioQuest/";
+
+    function abrirBioQuest(destino) {
+        const url = BIOQUEST_URL + "?from=misterio" + (destino === "detetive" ? "#detetive" : "");
+        const janela = window.open(url, "_blank");
+        if (!janela) { window.location.href = url; }   // se o pop-up for bloqueado
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" && telaAtual < totalTelas) { tocarSomAvancar(); irPara(telaAtual + 1); }
+        if (e.key === "ArrowLeft") { tocarSomClique(); voltar(); }
+        if (e.key === "Home") { tocarSomClique(); inicio(); }
+        if (e.key === "F11") { e.preventDefault(); telaCheia(); }
+    });
+
+    /* Modo apresentador: P esconde/mostra o mascote; F alterna tela cheia */
+    document.addEventListener("keydown", function (e) {
+        const k = e.key.toLowerCase();
+        if (k === "p") {
+            const m = document.querySelector(".mascote-container");
+            m.style.display = (m.style.display === "none") ? "" : "none";
+        }
+        if (k === "f") { telaCheia(); }
+    });
+
+    /* Deslizar para os lados no celular */
+    let toqueX = null, toqueY = null;
+    document.addEventListener("touchstart", function (e) {
+        if (e.target.closest("button, a, .alternativas, .card, .pec-card, .bloco, .dna")) { toqueX = null; return; }
+        toqueX = e.changedTouches[0].clientX; toqueY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    document.addEventListener("touchend", function (e) {
+        if (toqueX === null) return;
+        const dx = e.changedTouches[0].clientX - toqueX;
+        const dy = e.changedTouches[0].clientY - toqueY;
+        toqueX = null;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            if (dx < 0 && telaAtual < totalTelas) { tocarSomAvancar(); irPara(telaAtual + 1); }
+            else if (dx > 0) { tocarSomClique(); voltar(); }
+        }
+    }, { passive: true });
+
+    atualizarProgresso();
+
+    if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+</script>
+</body>
+</html>
